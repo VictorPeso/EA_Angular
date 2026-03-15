@@ -1,3 +1,9 @@
+## Video de Presentación
+
+Para entender mejor el funcionamiento y la estructura de este ejemplo, se ha preparado un video explicativo. Puedes verlo en YouTube:
+
+[![Video explicativo del proyecto](https://img.youtube.com/vi/IkHXDNUTzUE/0.jpg)](https://youtu.be/IkHXDNUTzUE)
+
 # MiniSpa
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.0.
