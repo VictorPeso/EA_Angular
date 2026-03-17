@@ -51,10 +51,48 @@
               (click)="confirmDelete(org._id, org.name)">
         X
       </button>
+
+      <!-- BOTÓN DETALLE -->
+      <button type="button"
+              class="btn"
+              (click)="verDetalle(org)">
+        Detalle
+      </button>
+
+
     </div>
 
   </li>
 </ul>
+
+<hr />
+
+<section *ngIf="selectedOrganizacion as org; else noSelected">
+  <h3>Detalle de la organización</h3>
+  <p><strong>ID:</strong> {{ org._id }}</p>
+  <p><strong>Nombre:</strong> {{ org.name }}</p>
+
+  <div *ngIf="org.usuario?.length; else sinUsuarios">
+    <h4>Usuarios vinculados ({{ org.usuario?.length }})</h4>
+    <ul>
+      <li *ngFor="let u of org.usuario; trackBy: trackById">
+        {{ u.name }} - {{ u.email }}
+      </li>
+    </ul>
+  </div>
+
+  <ng-template #sinUsuarios>
+    <p>No hay usuarios vinculados.</p>
+  </ng-template>
+
+  <button type="button" class="btn" (click)="selectedOrganizacion = null">
+    Cerrar detalle
+  </button>
+</section>
+
+<ng-template #noSelected>
+  <p>Selecciona una organización para ver detalle.</p>
+</ng-template>
 
 <!-- Botones para mostrar más/menos organizaciones si supera el limite -->
 <button 

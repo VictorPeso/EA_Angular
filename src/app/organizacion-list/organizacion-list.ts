@@ -27,6 +27,7 @@ export class OrganizacionList implements OnInit {
   expanded: { [key: string]: boolean } = {};
   limite = 10;
   mostrarTodasOrganizaciones = false;
+  selectedOrganizacion: Organizacion | null = null;
   
   constructor(private api: OrganizacionService, private fb: FormBuilder, private cdr: ChangeDetectorRef, private dialog: MatDialog) {
     this.organizacionForm = this.fb.group({
@@ -34,6 +35,10 @@ export class OrganizacionList implements OnInit {
     });
 
     this.searchControl = new FormControl('');
+  }
+
+  verDetalle(org: Organizacion): void {
+    this.api.getOrganizacionById(org._id).subscribe(res => this.selectedOrganizacion = res);
   }
 
   //Función: leer
