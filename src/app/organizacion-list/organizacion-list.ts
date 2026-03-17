@@ -2,15 +2,17 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { OrganizacionService } from '../services/organizacion.service';
 import { Organizacion } from '../models/organizacion.model';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormControl } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormControl } from '@angular/forms';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog';
+import { Usuario } from '../models/usuario.model';
+import { UsuarioService } from '../services/usuario.service';
 
 
 @Component({
   selector: 'app-organizacion-list',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatDialogModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, MatDialogModule],
   templateUrl: './organizacion-list.html',
   styleUrls: ['./organizacion-list.css'],
 })
@@ -28,8 +30,10 @@ export class OrganizacionList implements OnInit {
   limite = 10;
   mostrarTodasOrganizaciones = false;
   selectedOrganizacion: Organizacion | null = null;
+  userName = '';
+  userEmail = '';
   
-  constructor(private api: OrganizacionService, private fb: FormBuilder, private cdr: ChangeDetectorRef, private dialog: MatDialog) {
+  constructor(private api: OrganizacionService, private usuarioAPI: UsuarioService, private fb: FormBuilder, private cdr: ChangeDetectorRef, private dialog: MatDialog) {
     this.organizacionForm = this.fb.group({
       nombre: ['', Validators.required],
     });
@@ -38,7 +42,57 @@ export class OrganizacionList implements OnInit {
   }
 
   verDetalle(org: Organizacion): void {
-    this.api.getOrganizacionById(org._id).subscribe(res => this.selectedOrganizacion = res);
+    this.selectedOrganizacion = org;
+    this.api.getOrganizacionById(org._id).subscribe({
+      next: (res) => this.selectedOrganizacion = res,
+      error: () => this.errorMsg = 'No se pudo cargar detalle de organización',
+    });
+  }
+
+  agregarUsuario(): void {
+    if (!this.selectedOrganizacion) {
+      this.errorMsg = 'Selecciona primero una organización.';
+      return;
+    }
+
+    const nombre = this.userName.trim();
+    const email = this.userEmail.trim();
+
+    if (!nombre || !email) {
+      this.errorMsg = 'Completa nombre y email.';
+      return;
+    }
+
+    // Ajusta contraseña temporal si tu backend la exige
+    const password = '123456';
+
+    this.usuarioAPI.createUsuario(nombre, email, password, this.selectedOrganizacion._id)
+      .subscribe({
+        next: (usuario: Usuario) => {
+          this.selectedOrganizacion!.usuario = this.selectedOrganizacion!.usuario ?? [];
+          this.selectedOrganizacion!.usuario.push(usuario);
+
+          this.userName = '';
+          this.userEmail = '';
+          this.errorMsg = '';
+        },
+        error: () => {
+          this.errorMsg = 'No se pudo agregar el usuario.';
+        }
+    });
+  }
+
+  eliminarUsuario(user: Usuario): void {
+    this.usuarioAPI.deleteUsuario(user._id).subscribe({
+      next: () => {
+        if (this.selectedOrganizacion?.usuario) {
+          this.selectedOrganizacion.usuario = this.selectedOrganizacion.usuario.filter(u => u._id !== user._id);
+        }
+      },
+      error: () => {
+        this.errorMsg = 'No se pudo eliminar el usuario.';
+      }
+    });
   }
 
   //Función: leer

@@ -77,6 +77,7 @@
     <ul>
       <li *ngFor="let u of org.usuario; trackBy: trackById">
         {{ u.name }} - {{ u.email }}
+        <button type="button" class="btn delete-btn" (click)="eliminarUsuario(u)">Eliminar</button>
       </li>
     </ul>
   </div>
@@ -84,14 +85,20 @@
   <ng-template #sinUsuarios>
     <p>No hay usuarios vinculados.</p>
   </ng-template>
-
+  
+  <div class="card">
+    <input type="text" [(ngModel)]="userName" placeholder="Nombre usuario" />
+    <input type="email" [(ngModel)]="userEmail" placeholder="Email usuario" />
+    <button type="button" class="btn" (click)="agregarUsuario()">Agregar usuario</button>
+  </div>
+  
   <button type="button" class="btn" (click)="selectedOrganizacion = null">
     Cerrar detalle
   </button>
 </section>
 
 <ng-template #noSelected>
-  <p>Selecciona una organización para ver detalle.</p>
+  <p>Seleccione una organización para ver y gestionar usuarios.</p>
 </ng-template>
 
 <!-- Botones para mostrar más/menos organizaciones si supera el limite -->
