@@ -44,10 +44,15 @@ export class OrganizacionService {
     );
   }
 
+  updateOrganizacionUsuarios(id: string, users: string[]): Observable<Organizacion> {
+    return this.http.put<Organizacion>(`${this.baseUrl}/organizaciones/${id}`, { users });
+  }
+
   //Función: eliminar organización
   deleteOrganizacion(id: string): Observable<void> {
     return this.http.delete<void>(
       `${this.baseUrl}/organizaciones/${id}`
     );
   }
+  
 }

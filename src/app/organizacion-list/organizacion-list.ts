@@ -42,57 +42,71 @@ export class OrganizacionList implements OnInit {
   }
 
   verDetalle(org: Organizacion): void {
+    // mostrar detalle inmediatamente
     this.selectedOrganizacion = org;
+
+    // opcional: recargar desde backend si necesitas campos completos/users
     this.api.getOrganizacionById(org._id).subscribe({
-      next: (res) => this.selectedOrganizacion = res,
-      error: () => this.errorMsg = 'No se pudo cargar detalle de organización',
+      next: (res) => { this.selectedOrganizacion = res; },
+      error: () => { this.errorMsg = 'No se pudo cargar detalle de organización'; },
     });
   }
 
   agregarUsuario(): void {
-    if (!this.selectedOrganizacion) {
-      this.errorMsg = 'Selecciona primero una organización.';
+    const selectedOrg = this.selectedOrganizacion;
+    if (!selectedOrg) {
+      this.errorMsg = 'Selecciona organización';
       return;
     }
 
     const nombre = this.userName.trim();
     const email = this.userEmail.trim();
-
     if (!nombre || !email) {
-      this.errorMsg = 'Completa nombre y email.';
+      this.errorMsg = 'Completa nombre/email';
       return;
     }
 
-    // Ajusta contraseña temporal si tu backend la exige
     const password = '123456';
+    this.usuarioAPI.createUsuario(nombre, email, password, selectedOrg._id).subscribe({
+      next: (usuario: Usuario) => {
+        const currentIds = selectedOrg.users?.map(u => u._id) ?? [];
+        const updatedIds = [...new Set([...currentIds, usuario._id])];
 
-    this.usuarioAPI.createUsuario(nombre, email, password, this.selectedOrganizacion._id)
-      .subscribe({
-        next: (usuario: Usuario) => {
-          this.selectedOrganizacion!.usuario = this.selectedOrganizacion!.usuario ?? [];
-          this.selectedOrganizacion!.usuario.push(usuario);
-
-          this.userName = '';
-          this.userEmail = '';
-          this.errorMsg = '';
-        },
-        error: () => {
-          this.errorMsg = 'No se pudo agregar el usuario.';
-        }
+        this.api.updateOrganizacionUsuarios(selectedOrg._id, updatedIds).subscribe({
+          next: (org) => {
+            this.selectedOrganizacion = org;
+            this.userName = '';
+            this.userEmail = '';
+            this.errorMsg = '';
+          },
+          error: () => {
+            this.errorMsg = 'Usuario creado, pero no se pudo actualizar la organización.';
+          },
+        });
+      },
+      error: () => {
+        this.errorMsg = 'No se pudo crear el usuario.';
+      },
     });
   }
 
   eliminarUsuario(user: Usuario): void {
+    const selectedOrg = this.selectedOrganizacion;
+    if (!selectedOrg) return;
+
     this.usuarioAPI.deleteUsuario(user._id).subscribe({
       next: () => {
-        if (this.selectedOrganizacion?.usuario) {
-          this.selectedOrganizacion.usuario = this.selectedOrganizacion.usuario.filter(u => u._id !== user._id);
-        }
+        selectedOrg.users = selectedOrg.users?.filter(u => u._id !== user._id);
+        this.selectedOrganizacion = { ...selectedOrg }; // para trigger change detection
       },
       error: () => {
         this.errorMsg = 'No se pudo eliminar el usuario.';
-      }
+      },
     });
+  }
+
+  trackByUserId(_idx: number, user: Usuario): string {
+    return user._id;
   }
 
   //Función: leer

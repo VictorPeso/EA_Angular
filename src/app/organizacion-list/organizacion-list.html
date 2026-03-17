@@ -72,11 +72,11 @@
   <p><strong>ID:</strong> {{ org._id }}</p>
   <p><strong>Nombre:</strong> {{ org.name }}</p>
 
-  <div *ngIf="org.usuario?.length; else sinUsuarios">
-    <h4>Usuarios vinculados ({{ org.usuario?.length }})</h4>
+  <div *ngIf="org.users?.length; else sinUsuarios">
+    <h4>Usuarios vinculados ({{ org.users?.length }})</h4>
     <ul>
-      <li *ngFor="let u of org.usuario; trackBy: trackById">
-        {{ u.name }} - {{ u.email }}
+      <li *ngFor="let u of org.users; trackBy: trackById">
+        <strong>ID:</strong> {{ u._id }} — {{ u.name }} — {{ u.email }}
         <button type="button" class="btn delete-btn" (click)="eliminarUsuario(u)">Eliminar</button>
       </li>
     </ul>
@@ -91,7 +91,7 @@
     <input type="email" [(ngModel)]="userEmail" placeholder="Email usuario" />
     <button type="button" class="btn" (click)="agregarUsuario()">Agregar usuario</button>
   </div>
-  
+
   <button type="button" class="btn" (click)="selectedOrganizacion = null">
     Cerrar detalle
   </button>
