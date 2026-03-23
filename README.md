@@ -4,9 +4,9 @@ Para entender mejor el funcionamiento y la estructura de este ejemplo, se ha pre
 
 [![Video explicativo del proyecto](https://img.youtube.com/vi/Thn_-lM6Sj8/0.jpg)](https://youtu.be/Thn_-lM6Sj8)
 
-## Uso de IA
+## IA Generativa:
 
-En este proyecto se ha usado IA con el fin de llegar a completar satisfactoriamente el ejercicio. Se ha empleado principalmente para:
+En este proyecto se ha usado IA generativa, en este caso `ChatGPT`, con el fin de llegar a completar satisfactoriamente el ejercicio. Se ha empleado principalmente para:
  - Entender el codigo base.
  - Soporte con la creación de ficheros html en `organizacion-list/organizacion-list.html`
  - Buscar formas óptimas de resolver el ejercicio.
